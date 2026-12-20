@@ -113,6 +113,7 @@ const sections: SectionConfig[] = [
       { key: "timezone", label: "Timezone", placeholder: "UTC" },
       { key: "release_months_back", label: "Release Months Back", placeholder: "3", type: "number" },
       { key: "hide_seen_releases", label: "Hide releases marked as seen", type: "switch" },
+      { key: "hide_library_releases", label: "Hide releases already in library", type: "switch" },
     ],
   },
 ];
@@ -353,7 +354,7 @@ const Settings = () => {
       const value = formData[key];
       if (key === "release_months_back") {
         changes[key] = parseInt(value) || 3;
-      } else if (key === "hide_seen_releases") {
+      } else if (key === "hide_seen_releases" || key === "hide_library_releases") {
         changes[key] = value === "true";
       } else {
         changes[key] = value;

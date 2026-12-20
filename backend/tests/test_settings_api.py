@@ -12,6 +12,15 @@ def test_hide_seen_defaults_to_off_and_round_trips(client):
         assert client.get("/settings/").json()["hide_seen_releases"] is value
 
 
+def test_hide_library_defaults_to_off_and_round_trips(client):
+    assert client.get("/settings/").json()["hide_library_releases"] is False
+
+    for value in (True, False):
+        response = client.put("/settings/", json={"hide_library_releases": value})
+        assert response.json()["updated_fields"] == ["hide_library_releases"]
+        assert client.get("/settings/").json()["hide_library_releases"] is value
+
+
 def test_settings_report_the_app_version(client):
     from app.config import APP_VERSION
 

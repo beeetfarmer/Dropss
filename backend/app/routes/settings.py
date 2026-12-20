@@ -55,6 +55,7 @@ class SettingsUpdate(BaseModel):
     timezone: Optional[str] = None
     release_months_back: Optional[int] = None
     hide_seen_releases: Optional[bool] = None
+    hide_library_releases: Optional[bool] = None
 
 
 class ApiKeyCreateRequest(BaseModel):
@@ -84,6 +85,7 @@ APP_DEFAULTS = {
     "timezone": "UTC",
     "release_months_back": 3,
     "hide_seen_releases": False,
+    "hide_library_releases": False,
 }
 
 
@@ -120,6 +122,7 @@ async def get_settings_endpoint(_: None = Depends(rate_limit(max_requests=60, wi
         "plex_url", "plex_token",
         "navidrome_url", "navidrome_username", "navidrome_password",
         "release_check_time", "library_check_time", "timezone", "release_months_back", "hide_seen_releases",
+        "hide_library_releases",
     ]
 
     result = {}

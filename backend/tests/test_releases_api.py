@@ -15,11 +15,12 @@ def artist(db):
     return row
 
 
-def add_release(db, artist, name, is_new=True, release_type="album", released=None):
+def add_release(db, artist, name, is_new=True, release_type="album", released=None, **library):
     db.add(Release(
         spotify_id=name, name=name, release_type=release_type,
         release_date=(released or date.today()).isoformat(),
         spotify_url=f"https://x/{name}", total_tracks=1, artist_id=artist.id, is_new=is_new,
+        **library,
     ))
     db.commit()
 
@@ -68,6 +69,33 @@ def test_marking_a_release_seen_hides_it_when_setting_is_on(client, db, artist):
     assert client.post(f"/releases/{release_id}/mark-seen").status_code == 200
 
     assert latest_names(client) == set()
+
+
+def test_hide_library_setting_filters_latest_both_ways(client, db, artist):
+    add_release(db, artist, "unchecked")
+    add_release(db, artist, "missing-everywhere", in_jellyfin=False, in_plex=False, in_navidrome=False)
+    add_release(db, artist, "in-jellyfin", in_jellyfin=True)
+    add_release(db, artist, "in-plex", in_jellyfin=False, in_plex=True)
+    add_release(db, artist, "in-navidrome", in_navidrome=True)
+    everything = {"unchecked", "missing-everywhere", "in-jellyfin", "in-plex", "in-navidrome"}
+    assert latest_names(client) == everything
+
+    assert client.put("/settings/", json={"hide_library_releases": True}).status_code == 200
+    assert latest_names(client) == {"unchecked", "missing-everywhere"}
+
+    assert client.put("/settings/", json={"hide_library_releases": False}).status_code == 200
+    assert latest_names(client) == everything
+
+
+def test_limit_applies_after_hiding_library_releases(client, db, artist):
+    today = date.today()
+    add_release(db, artist, "owned-newer", released=today, in_plex=True)
+    add_release(db, artist, "missing-older", released=today - timedelta(days=1))
+    client.put("/settings/", json={"hide_library_releases": True})
+
+    body = client.get("/releases/latest", params={"limit": 1}).json()
+
+    assert [r["name"] for r in body] == ["missing-older"]
 
 
 def test_mark_all_seen_and_stats(client, db, artist):

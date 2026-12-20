@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     timezone: str = "UTC"
     release_months_back: int = 3
     hide_seen_releases: bool = False
+    hide_library_releases: bool = False
 
     class Config:
         env_file = "../.env"
@@ -88,6 +89,7 @@ OVERRIDABLE_FIELDS = {
     "plex_url", "plex_token",
     "navidrome_url", "navidrome_username", "navidrome_password",
     "release_check_time", "library_check_time", "timezone", "release_months_back", "hide_seen_releases",
+    "hide_library_releases",
 }
 
 

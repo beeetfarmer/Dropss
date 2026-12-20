@@ -69,6 +69,14 @@ async def get_latest_releases(
     if settings.hide_seen_releases:
         query = query.filter(Release.is_new == True)
 
+    if settings.hide_library_releases:
+        # IS NOT TRUE keeps releases never checked (NULL) as well as ones not found.
+        query = query.filter(
+            Release.in_jellyfin.isnot(True),
+            Release.in_plex.isnot(True),
+            Release.in_navidrome.isnot(True),
+        )
+
     query = query.limit(limit)
 
     releases = query.all()
