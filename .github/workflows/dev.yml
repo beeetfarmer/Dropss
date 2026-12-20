@@ -116,6 +116,9 @@ jobs:
           for svc in backend frontend; do
             docker build --pull -t "dropss-$svc:ci-$GITHUB_RUN_NUMBER" "$svc"
           done
+      - name: Check the backend runs as 100:101
+        # Settings volumes are owned by 100:101; another user can't save settings.
+        run: test "$(docker run --rm --entrypoint id "dropss-backend:ci-$GITHUB_RUN_NUMBER" -u):$(docker run --rm --entrypoint id "dropss-backend:ci-$GITHUB_RUN_NUMBER" -g)" = "100:101"
       - name: Scan images (fail on fixable HIGH or CRITICAL)
         # Streamed in, never through a mounted socket.
         run: |
