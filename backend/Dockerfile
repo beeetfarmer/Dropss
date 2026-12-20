@@ -5,6 +5,10 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
+# Fixed IDs, created before apk upgrade: settings volumes are owned by 100:101, and
+# upgraded packages may add system users (busybox adds klogd) that would take them.
+RUN addgroup --system --gid 101 app && adduser --system --uid 100 --ingroup app app
+
 # Patch OS packages (openssl/libcrypto3) shipped in the base image; Trivy gates
 # the build on HIGH/CRITICAL CVEs in os,library.
 RUN apk upgrade --no-cache
@@ -17,8 +21,6 @@ RUN pip install --no-cache-dir --upgrade pip setuptools && \
     pip install --no-cache-dir -r requirements.txt && \
     pip uninstall -y pip
 
-RUN addgroup --system app && adduser --system --ingroup app app
-
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini .
@@ -30,8 +32,7 @@ RUN chmod +x /app/docker-entrypoint.sh && chown -R app:app /app
 # seeds an empty volume with the ownership of this directory, so creating it
 # as app:app is what lets the unprivileged runtime user write settings. Without
 # it the mount point is created root-owned and saving settings fails with
-# EACCES. Pre-existing volumes keep their old ownership and need a one-off
-# chown to 100:101.
+# EACCES.
 RUN mkdir -p /data && chown app:app /data
 
 USER app

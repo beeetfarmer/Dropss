@@ -2,7 +2,7 @@ from pydantic_settings import BaseSettings
 from functools import lru_cache
 from .settings_store import load_overrides
 
-APP_VERSION = "0.5.1"
+APP_VERSION = "0.5.2"
 
 
 class Settings(BaseSettings):
