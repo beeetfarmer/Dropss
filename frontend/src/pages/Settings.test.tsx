@@ -28,11 +28,12 @@ const renderSettings = () =>
   );
 
 const hideSeen = () => screen.getByRole("switch", { name: "Hide releases marked as seen" });
+const hideLibrary = () => screen.getByRole("switch", { name: "Hide releases already in library" });
 
 beforeEach(() => {
   mutate.mockReset();
   health = undefined;
-  settings = { hide_seen_releases: false, release_months_back: 3, app_version: "1.2.3" };
+  settings = { hide_seen_releases: false, hide_library_releases: false, release_months_back: 3, app_version: "1.2.3" };
 });
 
 describe("Settings", () => {
@@ -82,6 +83,29 @@ describe("Settings", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
     expect(mutate.mock.calls[0][0]).toEqual({ hide_seen_releases: false });
+  });
+
+  it.each([
+    [false, "unchecked"],
+    [true, "checked"],
+  ])("reflects a saved hide-library value of %s", (value, state) => {
+    settings.hide_library_releases = value;
+    renderSettings();
+
+    expect(hideLibrary()).toHaveAttribute("data-state", state);
+  });
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])("saves toggling hide-library from %s as the boolean %s", (from, to) => {
+    settings.hide_library_releases = from;
+    renderSettings();
+
+    fireEvent.click(hideLibrary());
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(mutate.mock.calls[0][0]).toEqual({ hide_library_releases: to });
   });
 
   it("saves the library check time", () => {
